@@ -154,13 +154,27 @@ const FX={s:1,p:[],on:false,
   /* canhões: leque aberto e em três sopros, para não subir tudo num bolo só */
   cannons(){if(RM.matches)return;const f=H/3.1*2.7;for(const l of[0,1])for(let i=0;i<54;i++){const a=.62+Math.random()*.86,v=f*(.35+Math.random()*1.25)*2.1;this.papel({x:l?W+8:-8,y:H*(.62+Math.random()*.14),vx:Math.cos(a)*v*(l?-1:1)*.62,vy:-Math.sin(a)*v,t:-(i%3)*.17-Math.random()*.14,c:[RED,YE,PK,TL,GR,CR][Math.random()*6|0],life:2.6+Math.random()*2.6})}}};
 /* ===== Som e vibração ===== */
-const SFX={c:null,
-  ok(){if(ST.mudo)return null;try{this.c=this.c||new(window.AudioContext||webkitAudioContext)();if(this.c.state==='suspended')this.c.resume()}catch(e){}return this.c},
+const SFX={c:null,morto:false,toque:-1e9,prova:null,
+  /* o iPhone interrompe o áudio ao bloquear a tela, trocar de app ou receber ligação, e nem sempre devolve:
+     ao sair da página o canal é descartado e o primeiro toque na volta abre um novo */
+  sai(){this.morto=true;this.prova=null;const c=this.c;this.c=null;if(c)try{const p=c.close();p&&p.catch(()=>{})}catch(e){}},
+  abre(){try{this.c=new(window.AudioContext||webkitAudioContext)();this.morto=false}catch(e){}},
+  retoma(){const c=this.c;if(c&&c.state!=='running')try{const p=c.resume();p&&p.catch(()=>{})}catch(e){}},
+  acorda(){this.toque=performance.now();if(ST.mudo)return;
+    /* diz que está tocando, mas o relógio parou: também é canal morto */
+    const c=this.c,p=this.prova;if(c&&c.state==='running'){if(p&&p[0]===c&&this.toque-p[1]>1000&&c.currentTime===p[2])this.sai();else if(!p||p[0]!==c||c.currentTime!==p[2])this.prova=[c,this.toque,c.currentTime]}
+    if(this.c&&this.c.state!=='running'&&this.c.state!=='suspended')this.sai();
+    if(this.morto||!this.c)this.abre();this.retoma()},
+  ok(){if(ST.mudo||this.morto)return null;if(!this.c)this.abre();this.retoma();const c=this.c;
+    /* parado e sem toque recente: não acumula sons para tocarem todos juntos depois */
+    return c&&(c.state==='running'||performance.now()-this.toque<400)?c:null},
   t(f,d=.12,o={}){const c=this.ok();if(!c)return;const w=c.currentTime+(o.at||0),g=c.createGain(),s=c.createOscillator();s.type=o.k||'triangle';s.frequency.setValueAtTime(f,w);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,w+d);g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(o.v||.16,w+.008);g.gain.exponentialRampToValueAtTime(.0001,w+d);s.connect(g).connect(c.destination);s.start(w);s.stop(w+d+.02)},
   pop(i=0){this.t(420*1.122**i,.11,{to:760*1.122**i})},tap(){this.t(300,.05,{to:220,v:.1})},no(){this.t(190,.2,{to:130,k:'square',v:.05})},
   good(i=0){const n=[523,587,659,784,880,1047,1175,1319,1568][Math.min(i,8)];this.t(n,.2);this.t(n*1.5,.22,{at:.05,v:.08})},
   win(){[523,659,784,1047,1319].forEach((f,i)=>this.t(f,.34,{at:i*.085,v:.13}));this.t(262,.7,{at:.34,v:.12});this.t(1568,.6,{at:.45,v:.07})},
   whoosh(){this.t(180,.26,{to:520,k:'sine',v:.08})},plop(){this.t(620,.14,{to:180,k:'sine',v:.18})}};
+for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,()=>SFX.acorda(),{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')SFX.sai()});addEventListener('pagehide',()=>SFX.sai());
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* ===== Telas: a próxima abre em círculo a partir do toque ===== */
 const SCREENS={};let CUR=null,lastTap=[195,400],busy=false;
