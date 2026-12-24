@@ -163,17 +163,19 @@ function ri(cx,x,y,forte){
   FX.burst(x,y,forte?18:8,{v:220,cs:[CR],k:'c',life:.9,size:8,g:420});
 }
 /* pulo com preparação, queda e sombra que encolhe */
-function pulo(b,alt=26,ms=760){const p=$('.pl',b),s=$('.som',b);kf(s,[{transform:'none',opacity:1},{transform:'scaleX(1.08)',offset:.18},{transform:'scaleX(.72)',opacity:.6,offset:.46},{transform:'scaleX(1.08)',opacity:1,offset:.74},{transform:'none'}],ms);return kf(p,[{transform:'none'},{transform:'scale(1.09,.87)',offset:.18},{transform:`translateY(${-alt}px) rotate(${Math.random()<.5?-5:5}deg) scale(.95,1.08)`,offset:.46},{transform:'translateY(0) scale(1.08,.9)',offset:.74},{transform:'scale(.98,1.03)',offset:.88},{transform:'none'}],ms)}
+function pulo(b,alt=26,ms=760){if(b.caindo)return Promise.resolve();const p=$('.pl',b),s=$('.som',b);kf(s,[{transform:'none',opacity:1},{transform:'scaleX(1.08)',offset:.18},{transform:'scaleX(.72)',opacity:.6,offset:.46},{transform:'scaleX(1.08)',opacity:1,offset:.74},{transform:'none'}],ms);return kf(p,[{transform:'none'},{transform:'scale(1.09,.87)',offset:.18},{transform:`translateY(${-alt}px) rotate(${Math.random()<.5?-5:5}deg) scale(.95,1.08)`,offset:.46},{transform:'translateY(0) scale(1.08,.9)',offset:.74},{transform:'scale(.98,1.03)',offset:.88},{transform:'none'}],ms)}
 SCREENS.arvore=(cx,p)=>{
   const el=cx.el,pend=p.pendura&&byId(p.pendura),falta=pend&&!ST.hung.includes(pend.orn);let G=arvoreBase(cx);
   /* o último presente: a árvore olha para cima, a sombra cresce no chão, ele cai, quica e assenta */
   const cai=()=>{
-    const g=$('.g5',el),p=$('.pl',g),s=$('.som',g),m=$('.msg',el),y0=-(H*.95);g.style.visibility='';
+    const g=$('.g5',el),p=$('.pl',g),s=$('.som',g),m=$('.msg',el),y0=-(H*.95),D=.84;g.caindo=true;ST.caiu=true;save();
     cara(el,'open');olham(el,195,-600);SFX.t(1500,.78,{to:300,k:'sine',v:.07});
-    kf(s,[{transform:'scale(.12)',opacity:0},{transform:'scale(.5)',opacity:.5,offset:.6},{transform:'none',opacity:1}],760,{easing:'ease-in'});
+    kf(s,[{transform:'scale(.12)',opacity:0},{transform:'scale(.5)',opacity:.5,offset:.6},{transform:'none',opacity:1}],D*1000,{easing:'ease-in'});
     for(let i=0;i<9;i++)cx.later(()=>FX.add({x:195+(Math.random()-.5)*70,y:Math.max(0,(H-330)*(i/9)**2-30),vy:40,g:60,k:'c',c:CR,size:5+Math.random()*7,life:.8}),i*72);
-    kf(p,[{transform:`translateY(${y0}px) rotate(-16deg) scale(.86,1.16)`},{transform:'translateY(0) rotate(0) scale(.86,1.16)'}],760,{easing:'cubic-bezier(.5,0,.9,.6)'}).then(()=>{if(!cx.alive)return;
-      SFX.t(130,.3,{to:46,k:'sine',v:.34});SFX.plop();buzz([45,60,20]);const[x,y]=mid(g),b=g.offsetTop+g.offsetHeight-6;
+    /* quadro a quadro, no próprio elemento: nenhuma outra animação consegue cortar a queda, e se o celular engasgar ela só fica mais lenta */
+    const poe=k=>p.style.transform=`translateY(${(y0*(1-k)).toFixed(1)}px) rotate(${(-16*(1-k)).toFixed(2)}deg) scale(.86,1.16)`;p.getAnimations().forEach(a=>a.cancel());p.style.willChange='transform';poe(0);g.style.visibility='';let u=0;
+    new Promise(ok=>cx.loop(dt=>{u=Math.min(1,u+dt/D);poe(u**2.1);if(u>=1){ok();return false}})).then(()=>{if(!cx.alive)return;
+      p.style.transform=p.style.willChange='';cx.later(()=>g.caindo=false,1400);SFX.t(130,.3,{to:46,k:'sine',v:.34});SFX.plop();buzz([45,60,20]);const[x,y]=mid(g),b=g.offsetTop+g.offsetHeight-6;
       for(const d of[-1,1])FX.burst(x+d*34,b,15,{a:d<0?-2.75:-.4,sp:.9,v:330,cs:[CR,'#FFFFFF',DARK[CR]],k:'c',g:760,life:.75,size:12});
       kf(p,[{transform:'scale(1.3,.62)'},{transform:'translateY(-44px) rotate(4deg) scale(.93,1.1)',offset:.3},{transform:'scale(1.13,.85)',offset:.54},{transform:'translateY(-11px) scale(.98,1.03)',offset:.7},{transform:'scale(1.04,.96)',offset:.85},{transform:'none'}],980);
       kf(s,[{transform:'scaleX(1.18)'},{transform:'scaleX(.74)',opacity:.65,offset:.3},{transform:'scaleX(1.08)',opacity:1,offset:.54},{transform:'none'}],980);
@@ -195,8 +197,9 @@ SCREENS.arvore=(cx,p)=>{
   const solEst=ST.hung.length>=4&&ST.fifth&&!ST.done;
   if(solEst){cx.pend=true;$('.msg',el).style.visibility='hidden';rise([$('.top',el)],0,-30,(p.entra||0)+200);cx.later(()=>poeEstrela(cx,G,()=>{G=arvoreBase(cx);return G},vida),(p.entra||0)+(p.entra?520:0));return}
   if(!falta){
-    const d0=p.entra||0;rise($$('.gg,.gw,.g5',el),80,70,d0+240);rise([$('.top',el)],0,-30,d0+200);
-    if(d0){kf($('.tw',el).firstElementChild,[{transform:'scale(.86,.8)'},{transform:'none'}],1100,{easing:E.wob,delay:d0-240,fill:'backwards'});rise([$('.msg',el)],0,30,d0+640)}
+    const d0=p.entra||0,cair=ST.hung.length===4&&!ST.fifth&&!ST.caiu&&!RM.matches; /* recarregou antes de ver a queda: ela acontece agora */
+    rise($$(cair?'.gg,.gw':'.gg,.gw,.g5',el),80,70,d0+240);if(cair){$('.g5',el).caindo=true;$('.g5',el).style.visibility=$('.msg',el).style.visibility='hidden';cx.later(cai,d0+1300)}rise([$('.top',el)],0,-30,d0+200);
+    if(d0){kf($('.tw',el).firstElementChild,[{transform:'scale(.86,.8)'},{transform:'none'}],1100,{easing:E.wob,delay:d0-240,fill:'backwards'});if(!cair)rise([$('.msg',el)],0,30,d0+640)}
     vida();return}
   /* pendurar: ela arrasta o enfeite até uma vaga. Tocar na vaga ou no enfeite também funciona */
   cx.pend=true;$$('.gg,.gw',el).forEach(b=>b.style.visibility='hidden');$('.msg',el).style.visibility=p.entra?'hidden':'';rise([$('.top',el)],0,-30,(p.entra||0)+200);
@@ -232,7 +235,7 @@ SCREENS.arvore=(cx,p)=>{
     $$('.lamp',el).reverse().forEach((f,j)=>kf(f,[{transform:'none'},{transform:'scale(1.55)',offset:.3},{transform:'none'}],440,{delay:120+j*20}));
     const ct=$('.ct b',el);ct.textContent=n-1;cx.later(()=>{ct.textContent=n;kf(ct,[{transform:'translateY(14px) scale(.6)',opacity:0},{transform:'none',opacity:1}],520,{easing:E.pop});kf($('.pill',el),[{transform:'scale(1)'},{transform:'scale(1.16)',offset:.3},{transform:'scale(1)'}],560);SFX.pop(5);const[a,b]=mid($('.pill',el));FX.burst(a,b,9,{v:200,life:.7})},520);
     rise($$('.gg,.gw',el),80,90,700);if(!last)rise([$('.msg',el)],0,30,900);
-    if(last){cx.later(()=>{SFX.win();FX.cannons();FX.rain(70)},500);if(!RM.matches){$('.g5',el).style.visibility=$('.msg',el).style.visibility='hidden';cx.later(cai,2700)}}
+    if(last){cx.later(()=>{SFX.win();FX.cannons();FX.rain(70)},500);if(!RM.matches){$('.g5',el).caindo=true;$('.g5',el).style.visibility=$('.msg',el).style.visibility='hidden';cx.later(cai,2700)}}
     vida();
   }
   }
