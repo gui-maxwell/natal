@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <title>Nosso Natal</title>
 <meta name="description" content="Tem um coração trancado te esperando.">
 <meta name="robots" content="noindex,nofollow">
@@ -13,7 +14,8 @@
 <meta name="theme-color" content="#FF4B26">
 <style>
 @font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:block}
-:root{--br:#2A1408;--cr:#FFF6DC;--red:#FF4B26;--pk:#FF9EC2;--ye:#FFAE12;--gr:#2FA55A;--tl:#6BDDD3;--vi:#3A2BE0;--h:800px}
+:root{color-scheme:only light;--br:#2A1408;--cr:#FFF6DC;--red:#FF4B26;--pk:#FF9EC2;--ye:#FFAE12;--gr:#2FA55A;--tl:#6BDDD3;--vi:#3A2BE0;--h:800px}
+@media (prefers-color-scheme:dark){:root{color-scheme:only light}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#2A1408;color:var(--br);font-family:Rubik,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #stage{position:absolute;left:0;top:0;width:390px;height:var(--h);transform-origin:0 0;overflow:hidden;background:var(--red)}
