@@ -548,6 +548,10 @@ addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const dw=Math
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='IMG')e.preventDefault()});
 try{indexedDB.deleteDatabase(CFG.chave)}catch(e){} // versões antigas guardavam fotos aqui
 (async()=>{await Promise.race([document.fonts.load('900 20px Rubik').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);revisao();
-  if(new URLSearchParams(location.search).has('entrega')){go(!entregue()?(ST.at&&ST.at.s==='mochila'?'mochila':'entrega'):ST.at&&/^(entregue|numeros)$/.test(ST.at.s)?ST.at.s:'numeros');return}
-  if(ST.done&&!entregue()&&(!ST.at||!/^(entrega|mochila)$/.test(ST.at.s))&&ST.open){go('arvore');return}
+  /* link da entrega: começa na árvore pronta, com o caminhão chegando, mesmo que o progresso tenha se perdido */
+  const em=ST.at&&ST.at.s;
+  if(new URLSearchParams(location.search).has('entrega')){
+    if(!ST.done||!ST.open)ST={...ST,open:true,ja:true,won:GIFTS.map(g=>g.id),hung:GIFTS.map(g=>g.orn),fifth:true,caiu:true,done:true};
+    go(!entregue()?(em==='mochila'?em:'arvore'):/^(entregue|numeros)$/.test(em)?em:'arvore');return}
+  if(ST.done&&!entregue()&&em!=='mochila'&&ST.open){go('arvore');return}
   if(!ST.open)go('coracao');else if(ST.at&&SCREENS[ST.at.s]&&ST.at.s!=='coracao'){const v=ST.at.p||{};go(ST.at.s,v)}else go('arvore')})();
