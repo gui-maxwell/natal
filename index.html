@@ -151,6 +151,10 @@ button:focus-visible{outline:3px solid var(--br);outline-offset:3px}
 .vg{width:44px;height:44px;border-radius:22px;border:2.5px dashed #D9C08A;display:flex;align-items:center;justify-content:center}.vg.ok{border-style:solid;border-color:#FFE3A6;background:#FFE3A6}
 .pips.recs{gap:5px;padding:0 11px}.rec{position:relative;width:25px;height:26px;display:block}.rec svg{position:absolute;inset:0;width:100%;height:100%}.rec svg:first-child{filter:grayscale(1) brightness(.95);opacity:.38}.rec .ch{clip-path:inset(100% 0 0 0);transition:clip-path .5s cubic-bezier(.2,.9,.3,1)}.lc{transition:fill .6s}.clar{transition:opacity .6s}.vai{animation:vai 14s ease-in-out infinite alternate}@keyframes vai{from{transform:translateX(-14px)}to{transform:translateX(16px)}}.fede{animation:fede 1s ease-in-out infinite alternate}@keyframes fede{from{transform:translateY(1px);opacity:1}to{transform:translateY(-4px);opacity:.6}}@keyframes sway2{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}.vaga-lume{position:absolute;width:5px;height:5px;border-radius:50%;background:#FFE08A;animation:vlu 5s ease-in-out infinite alternate,twinkle 2.2s infinite}@keyframes vlu{from{transform:translate(-14px,10px)}to{transform:translate(18px,-16px)}}.liq,.liq2{transition:fill .5s}.boia{animation:boia 2.4s ease-in-out infinite}@keyframes boia{0%,100%{transform:translateY(2px) rotate(-6deg)}50%{transform:translateY(-3px) rotate(7deg)}}
 .mira{animation:none}.massa{transform-box:view-box;transform-origin:0 -50px}
+/* entrega */
+.crr{transform-box:fill-box;transform-origin:50% 100%}.roda{transform-box:fill-box;transform-origin:50% 50%}.anda .roda{animation:spin .45s linear infinite}.anda .crr{animation:treme .16s linear infinite alternate}@keyframes treme{to{transform:translateY(-2px)}}
+.fumo{animation:fumo 1.8s ease-in-out infinite}@keyframes fumo{0%{opacity:0;transform:translateY(5px)}45%{opacity:.95}100%{opacity:0;transform:translateY(-9px)}}
+.passos{display:flex;gap:8px}.passos i{width:34px;height:8px;border-radius:4px;background:var(--br);opacity:.14;transition:opacity .4s,background .4s}.passos i.on{background:var(--red);opacity:1}
 /* retrospectiva */
 .retro{transition:background .5s}
 .track{position:absolute;left:0;right:0;display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -177,6 +181,7 @@ button:focus-visible{outline:3px solid var(--br);outline-offset:3px}
 <script src="motor.js?v=2"></script>
 <script src="nos.js?v=1"></script>
 <script src="desafios.js?v=1"></script>
-<script src="telas.js?v=3"></script>
+<script src="entrega.js?v=1"></script>
+<script src="telas.js?v=4"></script>
 </body>
 </html>
