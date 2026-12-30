@@ -134,7 +134,7 @@ const SOM={
 function olham(raiz,x,y){$$('.olh',raiz).forEach(o=>{const r=o.getBoundingClientRect(),s=stage.getBoundingClientRect(),cx=(r.left+r.width/2-s.left)/K,cy=(r.top+r.height/2-s.top)/K,d=Math.hypot(x-cx,y-cy)||1,m=Math.min(3,d/40);o.style.transform=`translate(${((x-cx)/d*m).toFixed(1)}px,${((y-cy)/d*m).toFixed(1)}px)`})}
 const POSY=g=>g.row?H-172-(g.h-72)*.2:H-278;
 function arvoreBase(cx,o={}){
-  const el=cx.el,n=ST.hung.length,noite=n>=4,vemAi=ST.done&&!entregue()&&!cx.estrela,ink=n>=3?CR:BR,[ceu,longe]=CEU[n];
+  const el=cx.el,n=ST.hung.length,noite=n>=4,vemAi=ST.done&&!cx.estrela&&(cx.repete||!entregue()),ink=n>=3?CR:BR,[ceu,longe]=CEU[n];
   const t=Math.min(.97,(H-286)/456),base=H-224,tx=195-195*t,ty=base-476*t,q5=1.5*Math.min(1,t/.95),q6=1.2*Math.min(1,t/.95);
   const pin=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-70Q3-74 6-68L22-40H14L32-12H20L38 14H-26L-8-12H-20L-2-40H-10Z" fill="${longe}" stroke="${longe}" stroke-width="6" stroke-linejoin="round"/>`;
   el.style.background=ceu;
@@ -165,7 +165,7 @@ function ri(cx,x,y,forte){
 /* pulo com preparação, queda e sombra que encolhe */
 function pulo(b,alt=26,ms=760){if(b.caindo)return Promise.resolve();const p=$('.pl',b),s=$('.som',b);kf(s,[{transform:'none',opacity:1},{transform:'scaleX(1.08)',offset:.18},{transform:'scaleX(.72)',opacity:.6,offset:.46},{transform:'scaleX(1.08)',opacity:1,offset:.74},{transform:'none'}],ms);return kf(p,[{transform:'none'},{transform:'scale(1.09,.87)',offset:.18},{transform:`translateY(${-alt}px) rotate(${Math.random()<.5?-5:5}deg) scale(.95,1.08)`,offset:.46},{transform:'translateY(0) scale(1.08,.9)',offset:.74},{transform:'scale(.98,1.03)',offset:.88},{transform:'none'}],ms)}
 SCREENS.arvore=(cx,p)=>{
-  const el=cx.el,pend=p.pendura&&byId(p.pendura),falta=pend&&!ST.hung.includes(pend.orn);let G=arvoreBase(cx);
+  const el=cx.el,pend=p.pendura&&byId(p.pendura),falta=pend&&!ST.hung.includes(pend.orn);cx.repete=p.entrega;let G=arvoreBase(cx);
   /* o último presente: a árvore olha para cima, a sombra cresce no chão, ele cai, quica e assenta */
   const cai=()=>{
     const g=$('.g5',el),p=$('.pl',g),s=$('.som',g),m=$('.msg',el),y0=-(H*.95),D=.84;g.caindo=true;ST.caiu=true;save();
@@ -325,8 +325,8 @@ function desmonta(cx){
 /* o nome do desafio é a própria charada do convite */
 const nomeJogo=g=>{const s=g.t.replace('<br>',' ').toLowerCase();return s[0].toUpperCase()+s.slice(1)};
 function rejogo(cx){
-  const el=cx.el;if($('.dim',el)||busy)return;el.insertAdjacentHTML('beforeend',`<div class="dim"></div><div class="sheet" style="padding-top:30px" role="dialog" aria-label="Jogar de novo"><h1 style="font-size:28px">QUAL DESAFIO?</h1>${GIFTS.map(g=>`<button class="btn soft" data-g="${g.game}">${nomeJogo(g)}</button>`).join('')}<button class="btn ghost">Voltar</button></div>`);
-  abreFolha(cx);$$('[data-g]',el).forEach(b=>press(b,()=>go(b.dataset.g)));
+  const el=cx.el;if($('.dim',el)||busy)return;el.insertAdjacentHTML('beforeend',`<div class="dim"></div><div class="sheet" style="padding-top:30px" role="dialog" aria-label="Jogar de novo"><h1 style="font-size:28px">QUAL DESAFIO?</h1>${GIFTS.map(g=>`<button class="btn soft" data-g="${g.game}">${nomeJogo(g)}</button>`).join('')}${entregue()?'<button class="btn soft ent">Rastreio da sorte</button>':''}<button class="btn ghost">Voltar</button></div>`);
+  abreFolha(cx);press($('.ent',el),()=>go('arvore',{entrega:1}));$$('[data-g]',el).forEach(b=>press(b,()=>go(b.dataset.g)));
 }
 function abreFolha(cx,ao){
   const el=cx.el,d=$('.dim',el),s=$('.sheet',el);const atras=[...el.children].filter(n=>n!==d&&n!==s&&!n.classList.contains('pac')&&!n.inert);atras.forEach(n=>n.inert=true); /* nada atrás da folha responde enquanto ela está aberta */
